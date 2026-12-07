@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: gaminglab-db
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: gaminglab-db-admin
+      MONGO_INITDB_ROOT_PASSWORD: Admin123
+      MONGO_INITDB_DATABASE: gaminglab-db
+    volumes:
+      - gaminglab_mongo_data:/data/db
+      - ./server/config/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "-u",
+          "gaminglab-db-admin",
+          "-p",
+          "Admin123",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping').ok",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  gaminglab_mongo_data:
